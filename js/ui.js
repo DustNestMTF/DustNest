@@ -1,0 +1,219 @@
+// ui.js - 核心页面渲染
+(function (window) {
+    "use strict";
+
+    function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text) node.textContent = text;
+        return node;
+    }
+
+    function renderHeader(data) {
+        var header = el("header", "header");
+        var avatarWrap = el("div", "avatar");
+        if (data.avatar) {
+            var img = document.createElement("img");
+            img.src = data.avatar;
+            img.alt = data.name;
+            avatarWrap.appendChild(img);
+        }
+        header.appendChild(avatarWrap);
+
+        var textWrap = el("div", "header-text");
+        textWrap.appendChild(el("h1", "", data.name));
+        textWrap.appendChild(el("div", "tagline", data.tagline));
+        textWrap.appendChild(el("p", "bio", data.bio));
+        header.appendChild(textWrap);
+        return header;
+    }
+
+    function renderSocial(data) {
+        var nav = el("nav", "social");
+        data.social.forEach(function (item) {
+            var a = el("a", "", item.label);
+            a.href = item.href;
+            a.target = "_blank";
+            a.rel = "noopener";
+            nav.appendChild(a);
+        });
+        return nav;
+    }
+
+    function renderPosts(data) {
+        var section = el("section", "section");
+
+        var outerHeader = el("button", "post-category post-category-main");
+        outerHeader.type = "button";
+        outerHeader.appendChild(el("span", "cat-name", "我的经历及碎碎念"));
+        var outerArrow = el("span", "cat-arrow", "▸"); 
+        outerHeader.appendChild(outerArrow);
+
+        var list = el("div", "post-list");
+        list.style.display = "none";
+
+        data.posts.forEach(function (group) {
+            var groupEl = el("div", "post-group");
+            var header = el("button", "post-category");
+            header.type = "button";
+            header.appendChild(el("span", "cat-name", group.category));
+            var arrow = el("span", "cat-arrow", group.collapsed === false ? "▾" : "▸");
+            header.appendChild(arrow);
+
+            var body = el("div", "post-group-body");
+            body.style.display = group.collapsed === false ? "block" : "none";
+
+            var itemBlocks = [];
+            group.items.forEach(function (post) {
+                var article = el("div", "post-article");
+                var titleRow = el("div", "post-article-title");
+                titleRow.appendChild(el("span", "title", post.title || "（无标题）"));
+                titleRow.appendChild(el("span", "date", post.date || ""));
+                article.appendChild(titleRow);
+
+                var content = el("div", "post-content", "加载中…");
+                article.appendChild(content);
+                body.appendChild(article);
+                itemBlocks.push({ el: content, file: post.file, loaded: false });
+            });
+
+            header.addEventListener("click", function () {
+                var isOpen = body.style.display !== "none";
+                body.style.display = isOpen ? "none" : "block";
+                arrow.textContent = isOpen ? "▸" : "▾";
+                
+                if (!isOpen) {
+                    itemBlocks.forEach(function (item) {
+                        if (item.loaded) return;
+                        fetch(item.file)
+                            .then(function (res) { return res.text(); })
+                            .then(function (text) {
+                                item.el.textContent = text;
+                                item.loaded = true;
+                            })
+                            .catch(function () {
+                                item.el.textContent = "内容加载失败：" + item.file;
+                            });
+                    });
+                }
+            });
+
+            groupEl.appendChild(header);
+            groupEl.appendChild(body);
+            list.appendChild(groupEl);
+        });
+
+        outerHeader.addEventListener("click", function () {
+            var isOpen = list.style.display !== "none";
+            list.style.display = isOpen ? "none" : "block";
+            outerArrow.textContent = isOpen ? "▸" : "▾";
+        });
+
+        section.appendChild(outerHeader);
+        section.appendChild(list);
+        return section;
+    }
+        // ============================================================
+        // 随机语录模块
+        // ============================================================
+         // 从 JSON 文件读取语录
+    function loadQuotes() {
+        return fetch("./data/quotes.json", {
+            cache: "no-store"
+        })
+        .then(function (response) {
+            if (!response.ok) {
+                throw new Error("语录文件读取失败：" + response.status);
+            }
+
+            return response.json();
+        })
+        .then(function (data) {
+            if (!data || !Array.isArray(data.quotes)) {
+                throw new Error("语录文件格式错误");
+            }
+
+            // 过滤空内容
+            return data.quotes.filter(function (quote) {
+                return typeof quote === "string" && quote.trim().length > 0;
+            });
+        });
+    }
+
+    // 创建随机语录区域
+    function renderRandomQuote() {
+        var section = el("section", "random-quote");
+
+        // 标题
+        section.appendChild(
+            el("div", "quote-label", "✦ RANDOM THOUGHT")
+        );
+
+        // 语录正文
+        var quoteText = el("p", "quote-text", "正在寻找一颗星星……");
+        section.appendChild(quoteText);
+
+        // 来源
+        section.appendChild(
+            el("div", "quote-footer", "— 夏末尘息")
+        );
+
+        // 异步读取语录，不影响首页其他内容加载
+        loadQuotes()
+            .then(function (quotes) {
+                if (quotes.length === 0) {
+                    quoteText.textContent = "暂时还没有收录语录。";
+                    return;
+                }
+
+                // 随机选择一句
+                var randomIndex = Math.floor(Math.random() * quotes.length);
+                quoteText.textContent = quotes[randomIndex];
+            })
+            .catch(function (error) {
+                console.error("随机语录加载失败：", error);
+                quoteText.textContent = "语录暂时无法加载。";
+            });
+
+        return section;
+    }
+
+    function renderFooter(data) {
+        var footer = el("footer", "footer");
+        footer.appendChild(el("span", "", data.footer.copyright));
+        var links = el("div", "footer-links");
+        data.footer.links.forEach(function (item) {
+            var a = el("a", "", item.label);
+            a.href = item.href;
+            links.appendChild(a);
+        });
+        footer.appendChild(links);
+        return footer;
+    }
+
+    // 导出渲染入口
+    window.BlogUI = {
+        renderAll: function (data) {
+            var root = document.getElementById("root");
+            if (!root) return;
+
+            root.className = "root";
+            root.appendChild(renderHeader(data));
+            root.appendChild(renderSocial(data));
+            root.appendChild(el("hr", "divider"));
+            root.appendChild(renderPosts(data));
+            // 随机一言：放在「我的经历及碎碎念」栏目下面
+            var randomQuote = renderRandomQuote(data);
+
+            if (randomQuote) {
+                root.appendChild(randomQuote);
+            }
+            
+            // 解耦核心：如果留言板模块存在，就挂载它，不存在就忽略
+            if (window.CommentsModule && typeof window.CommentsModule.render === "function") {
+                root.appendChild(window.CommentsModule.render());
+            }
+            root.appendChild(renderFooter(data));
+        }
+    };
+})(window);
