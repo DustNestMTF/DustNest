@@ -1,0 +1,107 @@
+/* ============================================================
+   文章列表折叠
+   ============================================================ */
+.post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-left: 12px; /* 内层缩进 */
+}
+
+.post-group {
+    border-bottom: 1px solid var(--border);
+}
+
+.post-category {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 14px 0;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    text-align: left;
+}
+
+.post-category:hover {
+    color: var(--text);
+}
+
+.cat-arrow {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+}
+
+.post-group-body {
+    padding-bottom: 8px;
+}
+
+/* 外层大折叠特调 */
+.post-category-main {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    padding-left: 0; /* 外层不缩进 */
+}
+
+/* 文章条目 */
+.post-article {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 0 20px;
+}
+
+.post-group-body .post-article:last-child {
+    border-bottom: none;
+    padding-bottom: 8px;
+}
+
+.post-article-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0 10px;
+}
+
+.post-article-title .title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    word-break: break-word;
+    flex: 1;
+}
+
+.post-article-title .date {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+    margin-left: auto;
+}
+
+.post-content {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.9;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.post-empty {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    padding: 16px 0;
+}

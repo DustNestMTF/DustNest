@@ -1,0 +1,87 @@
+/* ============================================================
+   头部与社交链接
+   ============================================================ */
+.header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+.header .avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #1e1e1e;
+}
+
+.header .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.header .header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.header h1 {
+    font-size: 1.9rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.header .tagline {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+.header .bio {
+    font-size: 0.92rem;
+    white-space: pre-wrap;
+    color: var(--text-secondary);
+    max-width: 540px;
+    line-height: 1.9;
+}
+
+.social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 8px;
+}
+
+.social a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    transition: color 0.2s ease;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 1px;
+}
+
+.social a:hover {
+    color: var(--text);
+    border-bottom-color: var(--text-muted);
+}
+
+/* 响应式 */
+@media (max-width: 600px) {
+    .header .avatar {
+        width: 56px;
+        height: 56px;
+    }
+    .header h1 {
+        font-size: 1.6rem;
+    }
+}

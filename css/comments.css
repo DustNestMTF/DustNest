@@ -1,0 +1,172 @@
+/* ============================================================
+   Toast 提示条
+   ============================================================ */
+.toast-message {
+    position: fixed;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #ef4444;
+    color: #ffffff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    pointer-events: none;
+}
+
+.toast-message.show {
+    top: 24px;
+    opacity: 1;
+}
+
+/* ============================================================
+   留言板主体
+   ============================================================ */
+.comments {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+}
+
+.comments-header {
+    margin-bottom: 24px;
+}
+
+.comments-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.02em;
+}
+
+.comments-count {
+    font-size: 1.25rem;
+    color: var(--text);
+    font-family: var(--font-mono);
+}
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.comment-input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+}
+
+.comment-input,
+.comment-textarea {
+    background: transparent;
+    border: 1px solid #333;
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.comment-input {
+    padding: 10px 14px;
+}
+
+.comment-textarea {
+    width: 100%;
+    padding: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 120px;
+}
+
+.comment-input::placeholder,
+.comment-textarea::placeholder {
+    color: #555;
+}
+
+.comment-input:focus,
+.comment-textarea:focus {
+    border-color: #666;
+}
+
+.comment-submit {
+    align-self: flex-start;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 24px;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.comment-submit:hover { opacity: 0.8; }
+.comment-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.comment-empty {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    padding: 10px 0;
+}
+
+.comment-item {
+    border-bottom: 1px solid #222;
+    padding: 24px 0;
+}
+
+.comment-item:last-child {
+    border-bottom: none;
+}
+
+.comment-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.comment-author {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+}
+
+.comment-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.comment-body {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+/* 响应式 */
+@media (max-width: 600px) {
+    .comment-input-row {
+        grid-template-columns: 1fr;
+    }
+    .comment-submit {
+        align-self: stretch;
+    }
+}

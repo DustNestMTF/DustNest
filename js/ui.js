@@ -146,7 +146,7 @@
 
         // 标题
         section.appendChild(
-            el("div", "quote-label", "✦ RANDOM THOUGHT")
+            el("div", "quote-label", "✦ 星空下的独白")
         );
 
         // 语录正文
