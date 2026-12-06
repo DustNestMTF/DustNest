@@ -6,11 +6,6 @@
     flex-direction: column;
     gap: 0;
     padding-left: 12px;
-    border-bottom: none; /* 确保容器无底线 */
-}
-
-.post-group {
-    border-bottom: none; /* 确保分组无底线 */
 }
 
 .post-category {
@@ -20,7 +15,6 @@
     width: 100%;
     background: none;
     border: none;
-    /* 给内层每个折叠按钮底部加一条极细的线 */
     border-bottom: 1px solid var(--border);
     padding: 14px 0;
     font-family: var(--font-sans);
@@ -36,7 +30,7 @@
     color: var(--text);
 }
 
-/* 核心修复：让最后一个分类的按钮底线消失，彻底收尾 */
+/* 最后一个分组的分隔线收尾 */
 .post-group:last-child .post-category {
     border-bottom: none;
 }
@@ -51,7 +45,7 @@
     padding-bottom: 0;
 }
 
-/* 外层大折叠特调 */
+/* 外层大折叠 */
 .post-category-main {
     font-size: 0.95rem;
     font-weight: 500;
@@ -59,7 +53,6 @@
     letter-spacing: 0.02em;
     padding: 18px 0;
     border-bottom: 1px solid var(--border);
-    padding-left: 0;
 }
 
 /* 文章条目 */
@@ -68,18 +61,9 @@
     padding: 8px 0 20px;
 }
 
-/* 确保每个分类里的最后一篇文章彻底无底线、无底部留白 */
 .post-article:last-child {
     border-bottom: none;
     padding-bottom: 0;
-}
-
-/* 确保内层整个文章容器彻底无底线 */
-.post-group-body .post-list,
-.post-group-body {
-    border-bottom: none;
-    padding-bottom: 0;
-    margin-bottom: 0;
 }
 
 .post-article-title {
@@ -122,15 +106,10 @@
     color: var(--text-muted);
     padding: 16px 0;
 }
+
 @media (max-width: 600px) {
     .post-category-main {
         padding: 16px 0;
-        /* 确保大折叠有底线，但只留一条 */
-        border-bottom: 1px solid var(--border) !important; 
-    }
-    
-    /* 确保内层列表没有多余的底线 */
-    .post-list, .post-group {
-        border-bottom: none !important;
+        border-bottom: 1px solid var(--border) !important;
     }
 }

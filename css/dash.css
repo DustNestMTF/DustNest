@@ -1,0 +1,344 @@
+
+.dashboard-container {
+    --quote-accent: var(--text);
+    --quote-hover: rgba(128, 128, 128, 0.045);
+
+    max-width: var(--max-width);
+    width: 100%;
+    margin: 0 auto;
+    padding: 64px 0 100px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+
+    animation: pageEnter 0.65s ease both;
+}
+
+/* ========================================
+   页面进入动画
+======================================== */
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* ========================================
+   顶部导航
+======================================== */
+
+.top-nav {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+
+    transition:
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.back-btn:hover {
+    color: var(--text);
+    transform: translateX(-3px);
+}
+
+/* ========================================
+   标签切换栏
+======================================== */
+
+.tabs-wrap {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 13px;
+
+    position: relative;
+}
+
+.tab-btn {
+    position: relative;
+
+    padding: 0 0 2px;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 400;
+
+    color: var(--text-muted);
+    cursor: pointer;
+
+    transition:
+        color 0.25s ease,
+        opacity 0.25s ease;
+}
+
+.tab-btn:hover {
+    color: var(--text-secondary);
+}
+
+.tab-btn.active {
+    color: var(--text);
+    font-weight: 550;
+}
+
+.tab-btn.active::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    bottom: -14px;
+
+    width: 100%;
+    height: 2px;
+
+    background: var(--text);
+    border-radius: 2px;
+
+    animation: tabEnter 0.25s ease;
+}
+
+@keyframes tabEnter {
+    from {
+        transform: scaleX(0.5);
+        opacity: 0;
+    }
+    to {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+
+/* ========================================
+   列表区域
+======================================== */
+
+.list-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    min-height: 120px;
+}
+
+/* ========================================
+   语录条目
+======================================== */
+
+.data-item {
+    position: relative;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 24px;
+
+    padding: 19px 14px;
+    margin: 0 -14px;
+
+    border-bottom: 1px solid var(--border);
+
+    border-radius: 3px;
+
+    animation: fadeUp 0.45s ease both;
+
+    transition:
+        background 0.25s ease,
+        padding 0.25s ease;
+}
+
+.data-item:last-child {
+    border-bottom-color: transparent;
+}
+
+.data-item:hover {
+    background: var(--quote-hover);
+}
+
+/* 语录内容 */
+
+.item-content {
+    flex: 1;
+
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.85;
+    letter-spacing: 0.015em;
+
+    color: var(--text);
+
+    word-break: break-word;
+    overflow-wrap: anywhere;
+
+    transition: color 0.25s ease;
+}
+
+/* 时间信息 */
+
+.item-time {
+    flex-shrink: 0;
+
+    margin-left: auto;
+
+    color: var(--text-muted);
+
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 400;
+
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+
+    opacity: 0.8;
+}
+
+/* ========================================
+   空状态
+======================================== */
+
+.empty-tip {
+    padding: 40px 0;
+
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.8;
+
+    text-align: center;
+}
+
+/* ========================================
+   加载状态
+======================================== */
+
+.loading-state {
+    padding: 40px 0;
+
+    color: var(--text-muted);
+    font-size: 0.88rem;
+
+    text-align: center;
+
+    animation: pulse 1.5s ease infinite;
+}
+
+/* ========================================
+   加载失败
+======================================== */
+
+.empty-tip:has(+ .error) {
+    color: var(--text-muted);
+}
+
+/* ========================================
+   滚动条细节
+======================================== */
+
+.list-area {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+/* ========================================
+   手机端适配
+======================================== */
+
+@media (max-width: 600px) {
+
+    .dashboard-container {
+        padding: 42px 0 64px;
+        gap: 28px;
+    }
+
+    .tabs-wrap {
+        gap: 24px;
+        padding-bottom: 12px;
+    }
+
+    .tab-btn {
+        font-size: 0.88rem;
+    }
+
+    .tab-btn.active::after {
+        bottom: -13px;
+    }
+
+    .data-item {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 7px;
+
+        padding: 16px 10px;
+        margin: 0 -10px;
+    }
+
+    .item-content {
+        font-size: 0.91rem;
+        line-height: 1.8;
+    }
+
+    .item-time {
+        margin-left: 0;
+        font-size: 0.7rem;
+    }
+
+    .empty-tip,
+    .loading-state {
+        padding: 32px 0;
+    }
+}
+
+/* ========================================
+   减少动态效果（无障碍）
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

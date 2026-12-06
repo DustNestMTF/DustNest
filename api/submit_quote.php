@@ -7,7 +7,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $content = isset($input['content']) ? trim($input['content']) : '';
 
     // 简单校验
-    if ($content === '' || mb_strlen($content, 'UTF-8') > 200) {
+    if ($content === '' || mb_strlen($content, 'UTF-8') > 40) {
         http_response_code(400);
         echo json_encode(['error' => '内容为空或超长'], JSON_UNESCAPED_UNICODE);
         exit;

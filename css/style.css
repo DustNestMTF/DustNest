@@ -21,6 +21,7 @@
     --text-secondary: #a0a0a0;
     --text-muted: #6b6b6b;
     --border: #1e1e1e;
+    --accent: #e8e8e8;          /* 新增：widgets.css 中 project-name:hover 用到 */
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
                  "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue",
                  Helvetica, Arial, sans-serif;
@@ -91,13 +92,11 @@ body {
    4. 全局响应式基础调整
    ============================================================ */
 @media (max-width: 600px) {
-    /* 统一手机端的大模块间距 */
     .root {
-        gap: 16px !important; 
+        gap: 16px !important;
     }
-    
     .section {
         margin-bottom: 0;
-        border-bottom: none !important; /* 强制去掉外层容器的底线 */
+        border-bottom: none !important;
     }
 }

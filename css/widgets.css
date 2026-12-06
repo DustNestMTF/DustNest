@@ -9,7 +9,6 @@
     animation: fadeUp 0.5s ease forwards;
 }
 
-/* 顶部标题栏：让左侧文字和右侧按钮同行 */
 .quote-header-wrap {
     display: flex;
     justify-content: space-between;
@@ -33,7 +32,6 @@
     letter-spacing: 0.05em;
 }
 
-/* 右侧投稿按钮 */
 .quote-submit-btn {
     cursor: pointer;
     font-size: 0.75rem;
@@ -54,7 +52,6 @@
     margin: 0;
 }
 
-/* 底部署名（恢复简单的单行靠右） */
 .quote-footer {
     margin-top: 4px;
     text-align: right;
@@ -103,7 +100,6 @@
     color: var(--accent);
 }
 
-/* 状态标签 */
 .project-status {
     font-size: 0.65rem;
     padding: 2px 8px;
@@ -113,9 +109,9 @@
     font-weight: 600;
 }
 
-.status-wip { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.status-wip  { background: rgba(34, 197, 94, 0.15);  color: #4ade80; }
 .status-done { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-.status-idea { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+.status-idea { background: rgba(234, 179, 8, 0.15);  color: #facc15; }
 
 .project-desc {
     font-size: 0.85rem;
@@ -227,34 +223,85 @@
     gap: 16px;
 }
 
-/* 底部按钮区域：左右两端对齐 */
 .quote-submit-wrap {
     display: flex;
-    justify-content: space-between; /* 关键：文字在左，按钮在右 */
-    align-items: flex-end; /* 底部对齐 */
-    margin-top: 4px;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: -12px;
     gap: 16px;
 }
 
-/* 左侧提示文字 */
 .json-tip {
-    font-size: 0.72rem;
-    color: var(--text-muted); /* 灰色小字 */
+    font-size: 1.05rem;
+    color: var(--text-muted);
     line-height: 1.6;
-    text-align: left; /* 靠左 */
+    text-align: left;
 }
 
-.json-tip code {
-    font-family: var(--font-mono);
-    color: var(--text-secondary);
+.json-tip a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
 }
 
-/* 右侧按钮 */
+.json-tip a:hover {
+    color: var(--text);
+}
+
 .quote-submit-wrap .comment-submit {
     padding: 10px 24px;
-    white-space: nowrap; 
+    white-space: nowrap;
     min-width: max-content;
     text-align: center;
+}
+
+/* ============================================================
+   投稿输入框字数统计
+   ============================================================ */
+.textarea-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.textarea-wrapper .comment-textarea {
+    padding-bottom: 28px !important;
+}
+
+.word-count-tip {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+/* ============================================================
+   全局顶部提示条 (Toast) —— 唯一来源，勿在其它文件重复定义
+   ============================================================ */
+.toast-message {
+    position: fixed;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffffff;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    z-index: 9999999;
+    opacity: 0;
+    transition: top 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.toast-message.show {
+    top: 24px;
+    opacity: 1;
 }
 
 /* ============================================================
@@ -267,7 +314,7 @@
         border-top: none !important;
         border-bottom: 1px solid var(--border) !important;
     }
-    
+
     .projects-module {
         padding: 16px 0;
         margin: 0;
@@ -286,12 +333,12 @@
     .quote-modal-body {
         padding: 16px;
     }
-    
-    /* 手机端：文字在上面，按钮在下面占满全宽 */
+
     .quote-submit-wrap {
         flex-direction: column;
         align-items: stretch;
-        gap: 12px;
+        gap: 8px;
+        margin-top: -12px;
     }
     .quote-submit-wrap .comment-submit {
         width: 100%;
