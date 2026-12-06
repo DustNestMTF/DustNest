@@ -166,7 +166,7 @@
 
 /* 响应式 */
 @media (max-width: 600px) {
-    .comment-input-row {
-        grid-template-columns: 1fr;
+    .comments {
+        margin-top: 8px; /* 拉近留言板和上方内容的距离 */
     }
 }

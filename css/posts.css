@@ -122,3 +122,15 @@
     color: var(--text-muted);
     padding: 16px 0;
 }
+@media (max-width: 600px) {
+    .post-category-main {
+        padding: 16px 0;
+        /* 确保大折叠有底线，但只留一条 */
+        border-bottom: 1px solid var(--border) !important; 
+    }
+    
+    /* 确保内层列表没有多余的底线 */
+    .post-list, .post-group {
+        border-bottom: none !important;
+    }
+}

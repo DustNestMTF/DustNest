@@ -91,11 +91,13 @@ body {
    4. 全局响应式基础调整
    ============================================================ */
 @media (max-width: 600px) {
-    body {
-        padding: 0 18px;
-    }
+    /* 统一手机端的大模块间距 */
     .root {
-        padding: 56px 0 80px;
-        gap: 36px;
+        gap: 16px !important; 
+    }
+    
+    .section {
+        margin-bottom: 0;
+        border-bottom: none !important; /* 强制去掉外层容器的底线 */
     }
 }
