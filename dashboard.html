@@ -56,94 +56,107 @@
                 : '暂无待审核投稿。';
 
             listArea.innerHTML = '<div class="empty-tip">加载中...</div>';
+               
+        fetch(url, { cache: "no-store" })
+            .then(res => {
+                if (res.status === 404) {
+                    return null;
+                }
 
-            fetch(url, { cache: "no-store" })
-                .then(res => {
-                    // 两种数据文件不存在，统一视为暂无数据
-                    if (res.status === 404) {
-                        return null;
+                if (!res.ok) {
+                    throw new Error("文件无法读取");
+                }
+
+                return res.text();
+            })
+            .then(text => {
+                // 文件不存在或内容为空
+                if (text === null || !text.trim()) {
+                    return null;
+                }
+
+                // 解析 JSON
+                try {
+                    return JSON.parse(text);
+                } catch (err) {
+                    throw new Error("JSON 数据格式错误");
+                }
+            })
+
+            .then(data => {
+                listArea.innerHTML = '';
+
+                // 已收录语录
+                if (type === 'quotes') {
+                    const quotes = Array.isArray(data?.quotes)
+                        ? data.quotes.filter(text =>
+                            typeof text === 'string' && text.trim().length > 0
+                        )
+                        : [];
+
+                    if (quotes.length === 0) {
+                        listArea.innerHTML =
+                            `<div class="empty-tip">${emptyMessage}</div>`;
+                        return;
                     }
 
-                    if (!res.ok) {
-                        throw new Error("文件无法读取");
+                    quotes.forEach(text => {
+                        const item = document.createElement('div');
+                        item.className = 'data-item';
+                        item.textContent = text;
+                        listArea.appendChild(item);
+                    });
+                }
+
+                // 待审核投稿
+                else if (type === 'pending') {
+                    const pending = Array.isArray(data)
+                        ? data.filter(obj =>
+                            obj &&
+                            typeof obj === 'object' &&
+                            typeof obj.content === 'string' &&
+                            obj.content.trim().length > 0
+                        )
+                        : [];
+
+                    if (pending.length === 0) {
+                        listArea.innerHTML =
+                            `<div class="empty-tip">${emptyMessage}</div>`;
+                        return;
                     }
 
-                    return res.json();
-                })
-                .then(data => {
-                    listArea.innerHTML = '';
+                    pending.forEach(obj => {
+                        const item = document.createElement('div');
+                        item.className = 'data-item';
 
-                    // 已收录语录
-                    if (type === 'quotes') {
-                        const quotes = Array.isArray(data?.quotes)
-                            ? data.quotes.filter(text =>
-                                typeof text === 'string' && text.trim().length > 0
-                            )
-                            : [];
+                        const content = document.createElement('div');
+                        content.className = 'item-content';
+                        content.textContent = obj.content;
 
-                        if (quotes.length === 0) {
-                            listArea.innerHTML =
-                                `<div class="empty-tip">${emptyMessage}</div>`;
-                            return;
+                        item.appendChild(content);
+
+                        if (obj.time) {
+                            const time = document.createElement('span');
+                            time.className = 'item-time';
+                            time.textContent = obj.time;
+                            item.appendChild(time);
                         }
 
-                        quotes.forEach(text => {
-                            const item = document.createElement('div');
-                            item.className = 'data-item';
-                            item.textContent = text;
-                            listArea.appendChild(item);
-                        });
-                    }
+                        listArea.appendChild(item);
+                    });
+                }
+            })
+            .catch(err => {
+                console.error('语录库加载失败：', err);
 
-                    // 待审核投稿
-                    else if (type === 'pending') {
-                        const pending = Array.isArray(data)
-                            ? data.filter(obj =>
-                                obj &&
-                                typeof obj === 'object' &&
-                                typeof obj.content === 'string' &&
-                                obj.content.trim().length > 0
-                            )
-                            : [];
+                listArea.innerHTML = '';
 
-                        if (pending.length === 0) {
-                            listArea.innerHTML =
-                                `<div class="empty-tip">${emptyMessage}</div>`;
-                            return;
-                        }
+                const error = document.createElement('div');
+                error.className = 'empty-tip';
+                error.textContent = `加载失败：${err.message}`;
 
-                        pending.forEach(obj => {
-                            const item = document.createElement('div');
-                            item.className = 'data-item';
-
-                            const content = document.createElement('div');
-                            content.className = 'item-content';
-                            content.textContent = obj.content;
-
-                            item.appendChild(content);
-
-                            if (obj.time) {
-                                const time = document.createElement('span');
-                                time.className = 'item-time';
-                                time.textContent = obj.time;
-                                item.appendChild(time);
-                            }
-
-                            listArea.appendChild(item);
-                        });
-                    }
-                })
-                .catch(err => {
-                    console.error('语录库加载失败：', err);
-
-                    listArea.innerHTML = '';
-
-                    const error = document.createElement('div');
-                    error.className = 'empty-tip';
-                    error.textContent = `加载失败：${err.message}`;
-
-                    listArea.appendChild(error);
-                });
+                listArea.appendChild(error);
+            });
         }
 
         // 页面初始化时，读取 URL 参数，决定默认显示哪个标签
