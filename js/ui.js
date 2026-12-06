@@ -238,16 +238,35 @@
         return section;
     }
 
-    function renderFooter(data) {
+        function renderFooter(data) {
         var footer = el("footer", "footer");
-        footer.appendChild(el("span", "", data.footer.copyright));
+        
+        // 左侧：版权信息
+        var leftWrap = el("div", "footer-left");
+        leftWrap.appendChild(el("span", "", data.footer.copyright));
+        
+        // 右侧：开发者 + GitHub 链接
         var links = el("div", "footer-links");
+        
+        // 1. 渲染原有的“开发者”链接（从 data.footer.links 数组中读取）
         data.footer.links.forEach(function (item) {
             var a = el("a", "", item.label);
             a.href = item.href;
             links.appendChild(a);
         });
+
+        // 2. 新增：GitHub 开源仓库链接
+        var githubLink = el("a", "footer-github-link");
+        // 把下面的地址换成你真实的 GitHub 仓库地址
+        githubLink.href = "https://github.com/DustNestMTF/DustNest"; 
+        githubLink.target = "_blank";
+        githubLink.rel = "noopener";
+        githubLink.innerHTML = '<i class="fab fa-github"></i> 项目地址';
+        links.appendChild(githubLink);
+
+        footer.appendChild(leftWrap);
         footer.appendChild(links);
+
         return footer;
     }
 

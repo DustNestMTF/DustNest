@@ -139,7 +139,7 @@
         ],
         footer: {
             copyright: "© 2026-2027 夏末尘息",
-            links: [{ label: "开发者", href: "#" }]
+            links: [{ label: "开发者", href: "" }]
         }
     };
 
