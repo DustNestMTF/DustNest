@@ -9,11 +9,41 @@
     animation: fadeUp 0.5s ease forwards;
 }
 
+/* 顶部标题栏：让左侧文字和右侧按钮同行 */
+.quote-header-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
 .quote-label {
     font-size: 0.7rem;
     letter-spacing: 0.12em;
     color: var(--text-muted);
-    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+}
+
+.quote-count {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    margin-left: 6px;
+    letter-spacing: 0.05em;
+}
+
+/* 右侧投稿按钮 */
+.quote-submit-btn {
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    transition: color 0.2s;
+    font-family: var(--font-sans);
+}
+
+.quote-submit-btn:hover {
+    color: var(--text);
 }
 
 .quote-text {
@@ -24,6 +54,7 @@
     margin: 0;
 }
 
+/* 底部署名（恢复简单的单行靠右） */
 .quote-footer {
     margin-top: 4px;
     text-align: right;
@@ -72,7 +103,7 @@
     color: var(--accent);
 }
 
-/* 状态标签基础样式 */
+/* 状态标签 */
 .project-status {
     font-size: 0.65rem;
     padding: 2px 8px;
@@ -82,23 +113,9 @@
     font-weight: 600;
 }
 
-/* 进行中 (绿色) */
-.status-wip {
-    background: rgba(34, 197, 94, 0.15);
-    color: #4ade80;
-}
-
-/* 已完成 (蓝色) */
-.status-done {
-    background: rgba(59, 130, 246, 0.15);
-    color: #60a5fa;
-}
-
-/* 构思中 (黄色) */
-.status-idea {
-    background: rgba(234, 179, 8, 0.15);
-    color: #facc15;
-}
+.status-wip { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.status-done { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+.status-idea { background: rgba(234, 179, 8, 0.15); color: #facc15; }
 
 .project-desc {
     font-size: 0.85rem;
@@ -139,11 +156,115 @@
     gap: 20px;
 }
 
+/* ============================================================
+   投稿弹窗主体
+   ============================================================ */
+.quote-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.quote-modal-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.quote-modal {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.quote-modal-overlay.show .quote-modal {
+    transform: translateY(0);
+}
+
+.quote-modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text);
+    font-weight: 500;
+}
+
+.quote-modal-close {
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    line-height: 1;
+    transition: color 0.2s;
+    background: none;
+    border: none;
+}
+
+.quote-modal-close:hover {
+    color: var(--text);
+}
+
+.quote-modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 底部按钮区域：左右两端对齐 */
+.quote-submit-wrap {
+    display: flex;
+    justify-content: space-between; /* 关键：文字在左，按钮在右 */
+    align-items: flex-end; /* 底部对齐 */
+    margin-top: 4px;
+    gap: 16px;
+}
+
+/* 左侧提示文字 */
+.json-tip {
+    font-size: 0.72rem;
+    color: var(--text-muted); /* 灰色小字 */
+    line-height: 1.6;
+    text-align: left; /* 靠左 */
+}
+
+.json-tip code {
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+}
+
+/* 右侧按钮 */
+.quote-submit-wrap .comment-submit {
+    padding: 10px 24px;
+    white-space: nowrap; 
+    min-width: max-content;
+    text-align: center;
+}
+
+/* ============================================================
+   手机端适配
+   ============================================================ */
 @media (max-width: 600px) {
     .random-quote {
         padding: 16px 0;
         margin: 0;
-        border-top: none !important; /* 去掉顶线，避免和上方双线 */
+        border-top: none !important;
         border-bottom: 1px solid var(--border) !important;
     }
     
@@ -152,5 +273,27 @@
         margin: 0;
         border-top: none !important;
         border-bottom: 1px solid var(--border) !important;
+    }
+
+    .quote-modal {
+        width: 92%;
+        margin-top: 10vh;
+    }
+    .quote-modal-close {
+        font-size: 1.5rem;
+        padding: 0 8px;
+    }
+    .quote-modal-body {
+        padding: 16px;
+    }
+    
+    /* 手机端：文字在上面，按钮在下面占满全宽 */
+    .quote-submit-wrap {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .quote-submit-wrap .comment-submit {
+        width: 100%;
     }
 }

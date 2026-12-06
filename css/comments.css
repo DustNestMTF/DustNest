@@ -166,7 +166,10 @@
 
 /* 响应式 */
 @media (max-width: 600px) {
-    .comments {
-        margin-top: 8px; /* 拉近留言板和上方内容的距离 */
+    .comment-input-row {
+        grid-template-columns: 1fr;
+    }
+    .comment-submit {
+        align-self: stretch;
     }
 }

@@ -9,6 +9,34 @@
         return node;
     }
 
+        // 全局顶部提示条（Toast）
+    function showToast(message, type) {
+        var oldToast = document.querySelector(".toast-message");
+        if (oldToast) oldToast.remove();
+
+        var toast = el("div", "toast-message", message);
+        
+        // 根据类型设置颜色
+        if (type === "success") {
+            toast.style.backgroundColor = "#22c55e"; // 绿色
+        } else if (type === "error") {
+            toast.style.backgroundColor = "#ef4444"; // 红色
+        } else {
+            toast.style.backgroundColor = "#333";    // 默认深灰
+        }
+        
+        document.body.appendChild(toast);
+
+        // 延迟一下触发 CSS 动画
+        setTimeout(function () { toast.classList.add("show"); }, 10);
+        
+        // 3秒后消失
+        setTimeout(function () {
+            toast.classList.remove("show");
+            setTimeout(function () { toast.remove(); }, 300);
+        }, 3000);
+    }
+
     function renderHeader(data) {
         var header = el("header", "header");
         var avatarWrap = el("div", "avatar");
@@ -140,40 +168,137 @@
         });
     }
 
-    // 创建随机语录区域
-    function renderRandomQuote() {
+            function renderRandomQuote() {
         var section = el("section", "random-quote");
 
-        // 标题
-        section.appendChild(
-            el("div", "quote-label", "✦ 星空下的独白")
-        );
+        // 顶部标题栏
+        var labelWrap = el("div", "quote-header-wrap");
+        
+        var labelLeft = el("div", "quote-label");
+        labelLeft.appendChild(el("span", "", "✦ 星空下的独白"));
+        var countSpan = el("span", "quote-count", "");
+        countSpan.style.display = "none"; 
+        labelLeft.appendChild(countSpan);
+        
+        labelWrap.appendChild(labelLeft);
+        
+        var submitBtn = el("span", "quote-submit-btn", "投稿");
+        labelWrap.appendChild(submitBtn);
+        
+        section.appendChild(labelWrap);
 
         // 语录正文
         var quoteText = el("p", "quote-text", "正在寻找一颗星星……");
         section.appendChild(quoteText);
 
-        // 来源
-        section.appendChild(
-            el("div", "quote-footer", "— 夏末尘息")
-        );
+        // 底部署名
+        var footerWrap = el("div", "quote-footer");
+        footerWrap.appendChild(el("span", "", "— 夏末尘息"));
+        section.appendChild(footerWrap);
 
-        // 异步读取语录，不影响首页其他内容加载
-        loadQuotes()
-            .then(function (quotes) {
-                if (quotes.length === 0) {
-                    quoteText.textContent = "暂时还没有收录语录。";
+        // 异步读取现有语录
+        loadQuotes().then(function (quotes) {
+            if (quotes.length === 0) {
+                quoteText.textContent = "暂时还没有收录语录。";
+                return;
+            }
+            countSpan.textContent = " · 已收录 " + quotes.length + " 条语录";
+            countSpan.style.display = "inline";
+            var randomIndex = Math.floor(Math.random() * quotes.length);
+            quoteText.textContent = quotes[randomIndex];
+        }).catch(function (error) {
+            console.error("随机语录加载失败：", error);
+            quoteText.textContent = "语录暂时无法加载。";
+        });
+
+        // ============================================================
+        // 投稿弹窗逻辑
+        // ============================================================
+        submitBtn.addEventListener("click", function () {
+            if (document.querySelector(".quote-modal-overlay")) return;
+
+            var overlay = el("div", "quote-modal-overlay");
+            var modal = el("div", "quote-modal");
+            
+            // 弹窗头部
+            var header = el("div", "quote-modal-header");
+            header.appendChild(el("span", "", "投稿语录"));
+            var closeBtn = el("button", "quote-modal-close", "×");
+            header.appendChild(closeBtn);
+            modal.appendChild(header);
+
+            // 弹窗表单内容
+            var body = el("div", "quote-modal-body");
+            var textarea = document.createElement("textarea");
+            textarea.className = "comment-textarea"; 
+            textarea.placeholder = "写下你想分享的句子……";
+            textarea.style.minHeight = "100px";
+            textarea.maxLength = 200;
+            body.appendChild(textarea);
+
+            // 底部区域：包含左侧提示和右侧按钮
+            var btnWrap = el("div", "quote-submit-wrap");
+            
+            // 1. 把提示文字放进 btnWrap（在按钮前面）
+            var jsonTip = el("div", "json-tip");
+            jsonTip.innerHTML = '已收录：<code>data/quotes.json</code><br>待审核：<code>data/pending_quotes.json</code>';
+            btnWrap.appendChild(jsonTip);
+
+            // 2. 把按钮放进 btnWrap
+            var sendBtn = el("button", "comment-submit", "提交审核");
+            btnWrap.appendChild(sendBtn);
+
+            body.appendChild(btnWrap);
+
+            modal.appendChild(body);
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+            document.body.style.overflow = "hidden"; // 锁定背景滚动
+
+            setTimeout(function () { overlay.classList.add("show"); }, 10);
+
+            function closeModal() {
+                overlay.classList.remove("show");
+                document.body.style.overflow = "";
+                setTimeout(function () { overlay.remove(); }, 300);
+            }
+
+            closeBtn.addEventListener("click", closeModal);
+            overlay.addEventListener("click", function (e) {
+                if (e.target === overlay) closeModal();
+            });
+
+            // 点击发送按钮
+            sendBtn.addEventListener("click", function () {
+                var content = textarea.value.trim();
+                if (!content) {
+                    showToast("内容不能为空哦", "error");
                     return;
                 }
 
-                // 随机选择一句
-                var randomIndex = Math.floor(Math.random() * quotes.length);
-                quoteText.textContent = quotes[randomIndex];
-            })
-            .catch(function (error) {
-                console.error("随机语录加载失败：", error);
-                quoteText.textContent = "语录暂时无法加载。";
+                sendBtn.disabled = true;
+                sendBtn.textContent = "提交中…";
+
+                fetch("api/submit_quote.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ content: content })
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error("提交失败");
+                    return res.json();
+                })
+                .then(function () {
+                    closeModal();
+                    showToast("投稿成功！等待夏末的审核~", "success");
+                })
+                .catch(function () {
+                    showToast("提交失败，请稍后再试", "error");
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = "提交审核";
+                });
             });
+        });
 
         return section;
     }
