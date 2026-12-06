@@ -178,6 +178,66 @@
         return section;
     }
 
+    // ============================================================
+    // 正在开发的项目模块 (异步加载 JSON)
+    // ============================================================
+    function renderProjects() {
+        var section = el("section", "projects-module");
+        // 默认先隐藏，等数据加载成功后再显示
+        section.style.display = "none";
+        
+        // 模块标题
+        section.appendChild(el("div", "quote-label", "✦ Building in Progress"));
+        
+        var list = el("div", "project-list");
+        section.appendChild(list);
+        
+        // 异步请求 JSON 数据
+        fetch("./data/projects.json", { cache: "no-store" })
+            .then(function (response) {
+                if (!response.ok) throw new Error("网络错误");
+                return response.json();
+            })
+            .then(function (data) {
+                if (!data || !data.projects || data.projects.length === 0) return;
+                
+                // 遍历生成 DOM
+                data.projects.forEach(function (proj) {
+                    var item = el("div", "project-item");
+                    
+                    var header = el("div", "project-header");
+                    var titleLink = el("a", "project-name", proj.name);
+                    titleLink.href = proj.link || "#";
+                    if (proj.link && proj.link !== "#") titleLink.target = "_blank";
+                    
+                    header.appendChild(titleLink);
+                    
+                    if (proj.status) {
+                        var statusTag = el("span", "project-status status-" + proj.status.toLowerCase(), proj.status);
+                        header.appendChild(statusTag);
+                    }
+                    
+                    item.appendChild(header);
+                    
+                    if (proj.desc) {
+                        item.appendChild(el("div", "project-desc", proj.desc));
+                    }
+                    
+                    list.appendChild(item);
+                });
+                
+                // 数据填充完毕，显示模块
+                section.style.display = "block";
+            })
+            .catch(function (error) {
+                console.error("项目数据加载失败：", error);
+                // 如果加载失败，就彻底移除这个模块
+                section.remove();
+            });
+            
+        return section;
+    }
+
     function renderFooter(data) {
         var footer = el("footer", "footer");
         footer.appendChild(el("span", "", data.footer.copyright));
@@ -202,11 +262,16 @@
             root.appendChild(renderSocial(data));
             root.appendChild(el("hr", "divider"));
             root.appendChild(renderPosts(data));
-            // 随机一言：放在「我的经历及碎碎念」栏目下面
+            // 随机一言
             var randomQuote = renderRandomQuote(data);
 
             if (randomQuote) {
                 root.appendChild(randomQuote);
+            }
+            // 正在开发的项目模块
+             var projectsSection = renderProjects();
+            if (projectsSection) {
+                root.appendChild(projectsSection);
             }
             
             // 解耦核心：如果留言板模块存在，就挂载它，不存在就忽略
