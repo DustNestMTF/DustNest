@@ -158,37 +158,122 @@
     function renderRandomQuote() {
         var section = el("section", "random-quote");
 
+        // 顶部标题栏
         var labelWrap = el("div", "quote-header-wrap");
+        
         var labelLeft = el("div", "quote-label");
         labelLeft.appendChild(el("span", "", "✦ 星空下的独白"));
         var countSpan = el("span", "quote-count", "");
-        countSpan.style.display = "none";
+        countSpan.style.display = "none"; 
         labelLeft.appendChild(countSpan);
+        
+        // 核心：让标题可以点击
+        labelLeft.style.cursor = "pointer";
+        labelLeft.title = "点击换一条";
+        
         labelWrap.appendChild(labelLeft);
-
+        
         var submitBtn = el("span", "quote-submit-btn", "投稿");
         labelWrap.appendChild(submitBtn);
+        
         section.appendChild(labelWrap);
 
+        // 语录正文
         var quoteText = el("p", "quote-text", "正在寻找一颗星星……");
         section.appendChild(quoteText);
 
+        // 底部署名
         var footerWrap = el("div", "quote-footer");
         footerWrap.appendChild(el("span", "", "— 夏末尘息"));
         section.appendChild(footerWrap);
 
+        // 缓存已收录的语录数组
+        var allQuotes = [];
+
+        // 提取：随机展示一条语录的方法
+        function displayRandomQuote() {
+            if (allQuotes.length === 0) return;
+            
+            quoteText.style.transition = "opacity 0.4s ease, transform 0.4s ease";
+
+            // 核心修复：判断当前文字是不是已经是“正在寻找”
+            var isAlreadySearching = quoteText.textContent === "正在寻找一颗星星……";
+
+            if (isAlreadySearching) {
+                // 如果刚打开网页，已经是“寻找”，直接让它淡入并往下走
+                quoteText.style.opacity = "1";
+                quoteText.style.transform = "translateY(0)";
+                // 短暂停留后直接跳到切换新句子
+                setTimeout(changeToNewQuote, 200);
+            } else {
+                // 如果是点击刷新，先让旧文字淡出
+                quoteText.style.opacity = "0";
+                quoteText.style.transform = "translateY(5px)";
+                
+                setTimeout(function () {
+                    // 变成“正在寻找”并淡入
+                    quoteText.textContent = "正在寻找一颗星星……";
+                    quoteText.style.transform = "translateY(-5px)"; 
+                    void quoteText.offsetWidth;
+                    quoteText.style.opacity = "1";
+                    quoteText.style.transform = "translateY(0)";
+                    
+                    // 停留后准备切换
+                    setTimeout(changeToNewQuote, 400);
+                }, 350);
+            }
+
+            // 提取：抽取新句子并展示的核心逻辑
+            function changeToNewQuote() {
+                quoteText.style.opacity = "0";
+                quoteText.style.transform = "translateY(5px)";
+
+                setTimeout(function () {
+                    var randomIndex = Math.floor(Math.random() * allQuotes.length);
+                    var newQuote = allQuotes[randomIndex];
+                    if (quoteText.textContent === newQuote && allQuotes.length > 1) {
+                        randomIndex = (randomIndex + 1) % allQuotes.length;
+                        newQuote = allQuotes[randomIndex];
+                    }
+
+                    quoteText.textContent = newQuote;
+                    quoteText.style.transform = "translateY(-5px)";
+                    void quoteText.offsetWidth;
+                    quoteText.style.opacity = "1";
+                    quoteText.style.transform = "translateY(0)";
+                }, 350);
+            }
+        }
+
+        // 异步读取现有语录
         loadQuotes().then(function (quotes) {
             if (quotes.length === 0) {
                 quoteText.textContent = "暂时还没有收录语录。";
                 return;
             }
+            
+            allQuotes = quotes;
             countSpan.textContent = " · 已收录 " + quotes.length + " 条语录";
             countSpan.style.display = "inline";
-            var randomIndex = Math.floor(Math.random() * quotes.length);
-            quoteText.textContent = quotes[randomIndex];
+            
+            // 初始随机展示一条
+            displayRandomQuote();
+
+            // 如果只有一条，就不给点击提示了
+            if (quotes.length === 1) {
+                labelLeft.style.cursor = "default";
+                labelLeft.title = "";
+            }
         }).catch(function (error) {
             console.error("随机语录加载失败：", error);
             quoteText.textContent = "语录暂时无法加载。";
+        });
+
+        // 绑定标题点击事件，触发刷新
+        labelLeft.addEventListener("click", function () {
+            if (allQuotes.length > 1) {
+                displayRandomQuote(); // 不传参数，默认走完整的刷新动画
+            }
         });
 
         // 投稿弹窗
